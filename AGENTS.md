@@ -8,6 +8,12 @@ Learning project: a multi-user file storage service, pnpm monorepo with `apps/ap
 - Explain what each file, setting and non-obvious line does, briefly and in plain words.
 - When a choice has real alternatives (hashing algorithm, multipart parsing, streaming approach, test doubles, UI kit), present the options and let the author decide. Record the decision in `DECISIONS.md` as "decision — alternatives — why".
 
+## Git workflow
+
+- Every change, however small, goes on its own branch made from the latest `main`, one focused task per branch. Commit messages use conventional commits (`feat:`, `fix:`, `chore:`, `docs:`).
+- The author reviews the diff and the build, then the branch is rebased onto `main` and fast-forwarded, so history stays linear. Pull requests are not used.
+- Agents commit on their branch only; merging into `main` and pushing happen after the author approves.
+
 ## Versions and docs
 
 - Installed package: read its version from the workspace's `package.json` / `pnpm-lock.yaml` before writing code against it.
