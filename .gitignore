@@ -1,6 +1,7 @@
 # Local-only docs
 cloud-file-storage.md
 PROGRESS.md
+insights.md
 
 # Dependencies
 node_modules/
