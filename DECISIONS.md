@@ -27,3 +27,21 @@ Key project decisions in the form: decision, alternatives, why.
 - **Decision:** TypeScript 6 in all packages.
 - **Alternatives:** TypeScript 7 (native compiler, faster), or TS 7 in shared and TS 6 in api.
 - **Why:** Nest CLI 12 uses the TypeScript compiler API, which TS 7 doesn't provide. One version everywhere is simpler to reason about.
+
+### Linting
+
+- **Decision:** One root `.oxlintrc.json`. Categories correctness, suspicious and perf. Plugins eslint, typescript, unicorn, oxc, import, promise, node, vitest; `apps/web` adds react (includes hooks rules) and jsx-a11y. Rules that don't fit a framework are adjusted only for that app: empty decorated classes allowed in `apps/api` (Nest modules), `react-in-jsx-scope` off in `apps/web` (not needed since React 17).
+- **Alternatives:** ESLint with typescript-eslint; also enabling style/pedantic categories or react-perf; turning unfitting rules off globally.
+- **Why:** oxlint is fast and needs no plugin installs. The style category overlaps with the formatter, pedantic and react-perf are noisy. Scoped overrides keep the rules working everywhere else.
+
+### Formatter
+
+- **Decision:** oxfmt with default options (double quotes, semicolons, width 100, trailing commas, `sortPackageJson` on). VS Code formats on save with the oxc extension.
+- **Alternatives:** single quotes (Nest style); Prettier or Biome; no formatter.
+- **Why:** oxlint has no formatting rules, so a formatter is needed for one consistent style. oxfmt is from the same family as oxlint, and the defaults are the most common JS style and need no config.
+
+### Dev runner
+
+- **Decision:** `pnpm dev` builds shared once, then runs every package's `dev` script together with `pnpm -r --parallel`. Api gets a `dev` alias for `start:dev`.
+- **Alternatives:** the `concurrently` package; pnpm's default dependency-ordered mode.
+- **Why:** No extra dependency, and pnpm already labels each output line with its package. The ordered mode waits for each package to finish, and watchers never finish.
