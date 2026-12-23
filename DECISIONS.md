@@ -45,3 +45,15 @@ Key project decisions in the form: decision, alternatives, why.
 - **Decision:** `pnpm dev` builds shared once, then runs every package's `dev` script together with `pnpm -r --parallel`. Api gets a `dev` alias for `start:dev`.
 - **Alternatives:** the `concurrently` package; pnpm's default dependency-ordered mode.
 - **Why:** No extra dependency, and pnpm already labels each output line with its package. The ordered mode waits for each package to finish, and watchers never finish.
+
+### Dev stack images
+
+- **Decision:** PostgreSQL 18, Redis 8 and SeaweedFS 4, pinned to exact versions.
+- **Alternatives:** PostgreSQL 19; the `latest` tag.
+- **Why:** Prisma 7 lists PostgreSQL support up to 18. Exact versions don't change by surprise.
+
+### Creating the S3 bucket
+
+- **Decision:** A one-off command documented in the README.
+- **Alternatives:** SeaweedFS creates it on startup; a separate init service in compose.
+- **Why:** Closest to the spec, with no extra files or containers. It must be repeated after `docker compose down -v`.
