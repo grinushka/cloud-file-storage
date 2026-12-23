@@ -1,4 +1,10 @@
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { defineConfig } from "vitest/config";
+
+const exampleEnv = parseEnv(
+  readFileSync(new URL("../../.env.example", import.meta.url), "utf8"),
+) as Record<string, string>;
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -6,5 +12,6 @@ export default defineConfig({
     globals: true,
     root: "./",
     include: ["**/*.e2e-spec.ts"],
+    env: { ...exampleEnv, NODE_ENV: "test" },
   },
 });
