@@ -11,6 +11,9 @@ node_modules/
 .env.*
 !.env.example
 
+# Generated code
+apps/api/src/generated/
+
 # Build and test output
 dist/
 coverage/

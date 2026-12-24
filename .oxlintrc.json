@@ -5,7 +5,7 @@
   "rules": {
     "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
   },
-  "ignorePatterns": ["**/dist/**", "**/coverage/**"],
+  "ignorePatterns": ["**/dist/**", "**/coverage/**", "**/generated/**"],
   "overrides": [
     {
       "files": ["apps/api/**"],
