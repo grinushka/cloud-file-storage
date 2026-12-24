@@ -7,6 +7,7 @@ import type { Env } from "./config/env.schema.js";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix("api");
+  app.enableShutdownHooks();
   console.log(`Linked workspace package: ${SHARED_PACKAGE_NAME}`);
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   await app.listen(config.get("PORT", { infer: true }));

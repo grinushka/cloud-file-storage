@@ -33,6 +33,8 @@ You need Docker Desktop running.
    docker compose exec seaweedfs sh -c "echo s3.bucket.list | weed shell"
    ```
 
+5. Create the database tables: `pnpm --filter @app/api db:migrate:deploy`
+
 The bucket is kept with the rest of the data, so create it again only after `docker compose down -v`.
 
 ### Commands
@@ -45,6 +47,18 @@ The bucket is kept with the rest of the data, so create it again only after `doc
 | Stop, keep the containers              | `docker compose stop`              |
 | Remove the containers, keep the data   | `docker compose down`              |
 | Remove the containers **and the data** | `docker compose down -v`           |
+
+### Database and migrations
+
+`apps/api/prisma/schema.prisma` describes the tables. `apps/api/prisma/migrations` holds the SQL files that create them, and they are committed. The Prisma client in `apps/api/src/generated` is generated from the schema and is not committed; the `build`, `dev`, `test` and `typecheck` scripts regenerate it.
+
+| Action                                             | Command                                               |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| Create and apply a migration after a schema change | `pnpm --filter @app/api db:migrate:dev --name <name>` |
+| Apply existing migrations                          | `pnpm --filter @app/api db:migrate:deploy`            |
+| Regenerate the client                              | `pnpm --filter @app/api db:generate`                  |
+
+Never edit a migration that has been applied; create a new one. The API checks the database on startup, so `pnpm dev` and `pnpm --filter @app/api test:e2e` need PostgreSQL running.
 
 ### Work cycle
 
