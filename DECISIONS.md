@@ -57,3 +57,9 @@ Key project decisions in the form: decision, alternatives, why.
 - **Decision:** A one-off command documented in the README.
 - **Alternatives:** SeaweedFS creates it on startup; a separate init service in compose.
 - **Why:** Closest to the spec, with no extra files or containers. It must be repeated after `docker compose down -v`.
+
+### Password hashing
+
+- **Decision:** argon2id from the `argon2` package with OWASP's minimum settings: 19 MiB of memory, 2 iterations, 1 thread.
+- **Alternatives:** bcrypt; the package's default settings (64 MiB, 3 iterations, 4 threads).
+- **Why:** OWASP's first choice for new projects. Memory use makes guessing on graphics cards expensive, and there is no 72-byte password limit as in bcrypt. The minimum settings suit a small server.
