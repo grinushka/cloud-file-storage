@@ -6,6 +6,7 @@ Learning project: a multi-user file storage service, pnpm monorepo with `apps/ap
 
 - Take one focused task at a time: a module, an endpoint, a component, or a test. When asked for a whole feature or stage, propose a split into such tasks first.
 - Explain what each file, setting and non-obvious line does, briefly and in plain words.
+- After each implemented step, before committing, offer a file-by-file walkthrough: a numbered tree of changed files, one file per message, files with a similar change grouped and explained once.
 - When a choice has real alternatives (hashing algorithm, multipart parsing, streaming approach, test doubles, UI kit), present the options and let the author decide. Record the decision in `DECISIONS.md` as "decision — alternatives — why".
 
 ## Git workflow
