@@ -73,3 +73,9 @@ Key project decisions in the form: decision, alternatives, why.
 - **Decision:** One global `AuthGuard` (`APP_GUARD`). Endpoints open to everyone are marked `@Public()`.
 - **Alternatives:** `@UseGuards(AuthGuard)` on each controller.
 - **Why:** Almost every endpoint needs sign-in. A forgotten `@Public()` closes an endpoint, which is noticed quickly; a forgotten `@UseGuards` would leave it open to everyone.
+
+### Test containers
+
+- **Decision:** `@testcontainers/postgresql` and `@testcontainers/redis`, started once per run in Vitest's `globalSetup`. Test files run one at a time, and data is cleared before each test.
+- **Alternatives:** the generic `testcontainers` package; separate containers for each test file.
+- **Why:** The packages handle readiness and connection URLs. One set of containers keeps the run shorter. The cost: test files can't run in parallel.
