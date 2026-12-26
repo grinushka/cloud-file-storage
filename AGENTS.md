@@ -27,6 +27,7 @@ Learning project: a multi-user file storage service, pnpm monorepo with `apps/ap
   - Zod 4: https://zod.dev/v4/changelog
   - React Router: https://reactrouter.com (library mode, `react-router` package)
 - When code fails to compile or behaves oddly, check the API against the docs first; an option that looks plausible may not exist.
+- Skills in `.claude/skills/` are reference material. Where a skill conflicts with this file or the spec (`cloud-file-storage.md`), these files win. Ask the author before adding a package because a skill recommends it.
 
 ## Stack conventions
 
