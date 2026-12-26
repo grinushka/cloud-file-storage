@@ -4,7 +4,6 @@ Key project decisions in the form: decision, alternatives, why.
 
 ## Pending
 
-- [ ] Password hashing: argon2 or bcrypt
 - [ ] Multipart parsing: multer or busboy
 - [ ] Applying the auth guard: global guard with a public-route decorator, or guard on each controller
 - [ ] File download response: `@Res()` or `StreamableFile`, and how stream errors are handled
@@ -63,3 +62,9 @@ Key project decisions in the form: decision, alternatives, why.
 - **Decision:** argon2id from the `argon2` package with OWASP's minimum settings: 19 MiB of memory, 2 iterations, 1 thread.
 - **Alternatives:** bcrypt; the package's default settings (64 MiB, 3 iterations, 4 threads).
 - **Why:** OWASP's first choice for new projects. Memory use makes guessing on graphics cards expensive, and there is no 72-byte password limit as in bcrypt. The minimum settings suit a small server.
+
+### Session expiry
+
+- **Decision:** A session expires after 7 days without a visit (`rolling: true` in `express-session`, length from `SESSION_TTL_SECONDS`).
+- **Alternatives:** it expires exactly 7 days after sign-in, the library's default.
+- **Why:** Active users aren't signed out in the middle of work. The cost: every response for a signed-in user sends the cookie again, and a stolen session lasts as long as someone keeps using it.
