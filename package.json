@@ -9,7 +9,8 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint --deny-warnings",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @app/shared build && pnpm --filter @app/api test:e2e"
   },
   "devDependencies": {
     "oxfmt": "^0.83.0",
