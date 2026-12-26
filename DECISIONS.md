@@ -5,7 +5,6 @@ Key project decisions in the form: decision, alternatives, why.
 ## Pending
 
 - [ ] Multipart parsing: multer or busboy
-- [ ] Applying the auth guard: global guard with a public-route decorator, or guard on each controller
 - [ ] File download response: `@Res()` or `StreamableFile`, and how stream errors are handled
 - [ ] API type generator: orval or openapi-typescript
 - [ ] Replacing S3 in tests
@@ -68,3 +67,9 @@ Key project decisions in the form: decision, alternatives, why.
 - **Decision:** A session expires after 7 days without a visit (`rolling: true` in `express-session`, length from `SESSION_TTL_SECONDS`).
 - **Alternatives:** it expires exactly 7 days after sign-in, the library's default.
 - **Why:** Active users aren't signed out in the middle of work. The cost: every response for a signed-in user sends the cookie again, and a stolen session lasts as long as someone keeps using it.
+
+### Applying the auth guard
+
+- **Decision:** One global `AuthGuard` (`APP_GUARD`). Endpoints open to everyone are marked `@Public()`.
+- **Alternatives:** `@UseGuards(AuthGuard)` on each controller.
+- **Why:** Almost every endpoint needs sign-in. A forgotten `@Public()` closes an endpoint, which is noticed quickly; a forgotten `@UseGuards` would leave it open to everyone.
