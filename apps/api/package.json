@@ -40,6 +40,8 @@
     "@nestjs/cli": "^12.0.0",
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.1",
+    "@testcontainers/postgresql": "^12.2.3",
+    "@testcontainers/redis": "^12.2.3",
     "@types/express": "^5.0.0",
     "@types/express-session": "^1.19.0",
     "@types/node": "^24.0.0",

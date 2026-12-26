@@ -13,5 +13,8 @@ export default defineConfig({
     root: "./",
     include: ["**/*.e2e-spec.ts"],
     env: { ...exampleEnv, NODE_ENV: "test" },
+    globalSetup: ["./test/support/global-setup.ts"],
+    setupFiles: ["./test/support/setup-env.ts"],
+    fileParallelism: false,
   },
 });
