@@ -11,7 +11,8 @@ declare module "express-session" {
   }
 }
 
-const SESSION_COOKIE_NAME = "sid";
+export const SESSION_COOKIE_NAME = "sid";
+export const SESSION_COOKIE_PATH = "/";
 
 export function setupSession(app: NestExpressApplication) {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
@@ -32,6 +33,7 @@ export function setupSession(app: NestExpressApplication) {
       saveUninitialized: false,
       rolling: true,
       cookie: {
+        path: SESSION_COOKIE_PATH,
         httpOnly: true,
         sameSite: "lax",
         secure: config.get("COOKIE_SECURE", { infer: true }),

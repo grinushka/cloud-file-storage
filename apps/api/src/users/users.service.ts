@@ -30,6 +30,13 @@ export class UsersService {
     }
   }
 
+  async findById(id: number): Promise<PublicUser | null> {
+    return this.prisma.user.findUnique({
+      where: { id },
+      select: { id: true, username: true },
+    });
+  }
+
   async findByCredentials({ username, password }: Credentials): Promise<PublicUser | null> {
     const user = await this.prisma.user.findUnique({ where: { username } });
 

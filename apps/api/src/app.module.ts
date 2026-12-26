@@ -7,6 +7,7 @@ import { AuthModule } from "./auth/auth.module.js";
 import { envSchema } from "./config/env.schema.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { RedisModule } from "./redis/redis.module.js";
+import { UsersModule } from "./users/users.module.js";
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { RedisModule } from "./redis/redis.module.js";
     PrismaModule,
     RedisModule,
     AuthModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],
