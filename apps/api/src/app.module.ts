@@ -4,6 +4,7 @@ import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { envSchema } from "./config/env.schema.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
+import { RedisModule } from "./redis/redis.module.js";
 import { UsersModule } from "./users/users.module.js";
 
 @Module({
@@ -14,6 +15,7 @@ import { UsersModule } from "./users/users.module.js";
       validationSchema: envSchema,
     }),
     PrismaModule,
+    RedisModule,
     UsersModule,
   ],
   controllers: [AppController],

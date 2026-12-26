@@ -58,7 +58,7 @@ The bucket is kept with the rest of the data, so create it again only after `doc
 | Apply existing migrations                          | `pnpm --filter @app/api db:migrate:deploy`            |
 | Regenerate the client                              | `pnpm --filter @app/api db:generate`                  |
 
-Never edit a migration that has been applied; create a new one. The API checks the database on startup, so `pnpm dev` and `pnpm --filter @app/api test:e2e` need PostgreSQL running.
+Never edit a migration that has been applied; create a new one. The API connects to PostgreSQL and Redis on startup, so `pnpm dev` and `pnpm --filter @app/api test:e2e` need both running.
 
 ### Work cycle
 
