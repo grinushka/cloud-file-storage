@@ -58,7 +58,7 @@ describe("UsersService", () => {
     expect(await prisma.user.count()).toBe(1);
   });
 
-  it("finds a user by the right password", async () => {
+  it("returns the user when the password is right", async () => {
     const createdUser = await users.create(credentials);
 
     const foundUser = await users.findByCredentials(credentials);
@@ -66,7 +66,7 @@ describe("UsersService", () => {
     expect(foundUser).toEqual({ id: createdUser.id, username: "user_1" });
   });
 
-  it("finds no user by a wrong password", async () => {
+  it("returns null when the password is wrong", async () => {
     await users.create(credentials);
 
     const foundUser = await users.findByCredentials({ ...credentials, password: "passwore" });
