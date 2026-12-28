@@ -85,3 +85,9 @@ Key project decisions in the form: decision, alternatives, why.
 - **Decision:** `UsersService` depends on `UserRepository`, an abstract class used as both the type and the injection token. `PrismaUserRepository` holds all Prisma code for users and turns expected Prisma errors into Nest exceptions.
 - **Alternatives:** Prisma calls directly in the service; an interface plus a `Symbol` token with `@Inject()`; own error classes with an exception filter.
 - **Why:** The service holds only the logic and can be tested without a database. An abstract class exists at runtime, so one name is enough and `@Inject()` isn't needed. Nest exceptions in the adapter need no extra classes or filter. The cost: the adapter knows about HTTP errors.
+
+### No port for password hashing
+
+- **Decision:** `UsersService` uses `PasswordService` directly, with no port in between. A port is added only when a technology is mixed with the logic or makes it hard to test, not just because a library is used.
+- **Alternatives:** an abstract `PasswordHasher` with an `Argon2PasswordHasher` adapter, as in strict Clean Architecture.
+- **Why:** argon2 is already isolated in `PasswordService`, and it needs no database or network, so unit tests use the real one. A port would add a file and almost no benefit. It becomes worth adding if there are two hashing methods at once or hashing moves to an external service.
