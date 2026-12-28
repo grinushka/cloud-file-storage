@@ -9,7 +9,168 @@
   "overrides": [
     {
       "files": ["apps/api/**"],
-      "rules": { "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }] }
+      "rules": {
+        "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }],
+        "import/no-cycle": "error"
+      }
+    },
+    {
+      "files": ["apps/api/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@prisma/**",
+                  "**/generated/**",
+                  "argon2",
+                  "redis",
+                  "connect-redis",
+                  "express-session",
+                  "@aws-sdk/**",
+                  "**/prisma.service.js",
+                  "**/redis.service.js",
+                  "**/s3.service.js"
+                ],
+                "message": "Call a port or a wrapper service; only wrappers and adapters import a technology."
+              },
+              {
+                "group": ["**/prisma-*.js", "**/s3-*.js"],
+                "message": "Import the port; only a module may name its adapter."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/**/*.module.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@prisma/**",
+                  "**/generated/**",
+                  "argon2",
+                  "redis",
+                  "connect-redis",
+                  "express-session",
+                  "@aws-sdk/**",
+                  "**/prisma.service.js",
+                  "**/redis.service.js",
+                  "**/s3.service.js"
+                ],
+                "message": "Call a port or a wrapper service; only wrappers and adapters import a technology."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/**/*.service.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@prisma/**",
+                  "**/generated/**",
+                  "argon2",
+                  "redis",
+                  "connect-redis",
+                  "express-session",
+                  "@aws-sdk/**",
+                  "**/prisma.service.js",
+                  "**/redis.service.js",
+                  "**/s3.service.js"
+                ],
+                "message": "Call a port or a wrapper service; only wrappers and adapters import a technology."
+              },
+              {
+                "group": ["**/prisma-*.js", "**/s3-*.js"],
+                "message": "Import the port; only a module may name its adapter."
+              },
+              {
+                "group": ["**/*.controller.js"],
+                "message": "Move the shared logic into a service; controllers call services, not the other way round."
+              },
+              {
+                "group": ["express", "express/**", "@nestjs/platform-express"],
+                "message": "Read the request in the controller and pass plain values to the service."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/**/*.repository.ts", "apps/api/src/**/*-storage.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["*", "!@app/shared", "!node:*"],
+                "message": "Declare the port with its own types, @app/shared and node: types only; put library code in the adapter."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/**/*.controller.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@prisma/**",
+                  "**/generated/**",
+                  "argon2",
+                  "redis",
+                  "connect-redis",
+                  "express-session",
+                  "@aws-sdk/**",
+                  "**/prisma.service.js",
+                  "**/redis.service.js",
+                  "**/s3.service.js"
+                ],
+                "message": "Call a port or a wrapper service; only wrappers and adapters import a technology."
+              },
+              {
+                "group": ["**/prisma-*.js", "**/s3-*.js"],
+                "message": "Import the port; only a module may name its adapter."
+              },
+              {
+                "group": ["**/*.repository.js", "**/*-storage.js"],
+                "message": "Call a service; only services use ports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/**/{prisma,redis,s3}.{service,module}.ts",
+        "apps/api/src/**/{prisma,s3}-*.ts",
+        "apps/api/src/**/password.service.ts",
+        "apps/api/src/**/setup-session.ts",
+        "apps/api/src/**/*.spec.ts"
+      ],
+      "rules": { "no-restricted-imports": "off" }
     },
     {
       "files": ["apps/web/**"],

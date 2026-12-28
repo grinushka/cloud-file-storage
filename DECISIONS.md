@@ -91,3 +91,9 @@ Key project decisions in the form: decision, alternatives, why.
 - **Decision:** `UsersService` uses `PasswordService` directly, with no port in between. A port is added only when a technology is mixed with the logic or makes it hard to test, not just because a library is used.
 - **Alternatives:** an abstract `PasswordHasher` with an `Argon2PasswordHasher` adapter, as in strict Clean Architecture.
 - **Why:** argon2 is already isolated in `PasswordService`, and it needs no database or network, so unit tests use the real one. A port would add a file and almost no benefit. It becomes worth adding if there are two hashing methods at once or hashing moves to an external service.
+
+### Architecture rules in the linter
+
+- **Decision:** oxlint's built-in `no-restricted-imports` checks who may import what in `apps/api/src`, based on file names. Technology packages are forbidden by default, and a short list of wrappers and adapters is exempt. `import/no-cycle` is on for the api.
+- **Alternatives:** dependency-cruiser; `eslint-plugin-boundaries`; only written rules in `AGENTS.md`; renaming wrappers and adapters to `*.client.ts` and `*.adapter.ts` so that the rules need fewer names.
+- **Why:** No new package or second tool, and `pnpm lint` already runs. Written rules alone are easy to miss. The cost: the technology list is repeated in four overrides, because a later override replaces the rule's options instead of merging them, and a new technology has to be added by hand. Wrappers are listed by name because `prisma.service.ts` looks like any other service; the renaming is postponed.
