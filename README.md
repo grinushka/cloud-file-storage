@@ -73,6 +73,15 @@ Never edit a migration that has been applied; create a new one. The API connects
 
 The image versions are set in `apps/api/test/support/global-setup.ts`. When you change them in `compose.yaml`, change them there too.
 
+### Known limitation: a file and a folder with the same name
+
+The API contract allows a file `a` and a folder `a/` in the same place. Amazon S3 supports this, but SeaweedFS [doesn't](https://github.com/seaweedfs/seaweedfs/wiki/Amazon-S3-API), so locally:
+
+- creating the folder `a/` next to an existing file `a` fails;
+- saving a file `a` next to an existing empty folder `a/` makes the folder disappear. If the folder has files, they are kept.
+
+Check this case on the production storage provider before relying on it.
+
 ### Work cycle
 
 Run `docker compose up -d` when you start working, then `pnpm dev`. Finish with `docker compose stop` or `docker compose down`. Use `docker compose down -v` only to start over with an empty database, no sessions and no files.
