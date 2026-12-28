@@ -1,3 +1,4 @@
+import { ConflictException } from "@nestjs/common";
 import { InMemoryUserRepository } from "../../test/support/in-memory-user.repository.js";
 import { PasswordService } from "./password.service.js";
 import { UsersService } from "./users.service.js";
@@ -20,6 +21,15 @@ describe("UsersService", () => {
     expect(repository.savedUsers).toEqual([
       { id: 1, username: "user_1", passwordHash: expect.stringMatching(/^\$argon2id\$/) },
     ]);
+  });
+
+  it("rejects a username that is already taken", async () => {
+    await users.create(credentials);
+
+    const secondCreate = users.create({ ...credentials, password: "other_password" });
+
+    await expect(secondCreate).rejects.toThrow(ConflictException);
+    expect(repository.savedUsers).toHaveLength(1);
   });
 
   it("returns the user without the hash when the password is right", async () => {

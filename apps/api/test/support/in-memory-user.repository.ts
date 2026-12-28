@@ -1,3 +1,4 @@
+import { ConflictException } from "@nestjs/common";
 import {
   type NewUser,
   type PublicUser,
@@ -9,6 +10,12 @@ export class InMemoryUserRepository implements UserRepository {
   readonly savedUsers: UserWithPasswordHash[] = [];
 
   async create({ username, passwordHash }: NewUser): Promise<PublicUser> {
+    const isUsernameTaken = this.savedUsers.some((savedUser) => savedUser.username === username);
+
+    if (isUsernameTaken) {
+      throw new ConflictException("Username is already taken");
+    }
+
     const id = this.savedUsers.length + 1;
     this.savedUsers.push({ id, username, passwordHash });
 
