@@ -42,10 +42,26 @@ Learning project: a multi-user file storage service, pnpm monorepo with `apps/ap
 - Readability: separate logical steps inside a function with blank lines (after a query, around an early-return `if`, before `try`). Put the result of an awaited check in a named variable instead of writing it inside the `if`.
 - Exports: use named re-exports (`export { a, type B } from "./file.js"`), not `export *`, and export only what is used outside the file.
 
+## Local data
+
+- Read a migration's SQL before applying it. Prisma sees a renamed column as delete + add and drops its data; use `--create-only` and write `RENAME COLUMN`.
+- Never run `docker compose down -v` without the author's approval: it deletes the local database, sessions and files.
+- After changing `packages/shared`, build it: the apps import `dist/`, not `src/`.
+
+## Clean architecture in apps/api
+
+- Add a port (abstract class) with an adapter when a technology is mixed with business logic or makes it hard to test. Using a library is not a reason by itself: argon2 stays in `PasswordService` without a port.
+- Port and adapter sit next to the service. Names matter to the linter: `user.repository.ts` or `file-storage.ts` for a port, `prisma-*.ts` or `s3-*.ts` for an adapter.
+- Adapters turn expected library errors into Nest exceptions and rethrow the rest unchanged. Services throw Nest exceptions only for broken business rules. No own error classes or exception filters.
+- A database constraint guards uniqueness. Try the insert and let the adapter turn the violation into a 409; a check before the insert loses to a parallel request.
+- An in-memory fake behaves like the real adapter, including refusals: the same exception for the same case.
+- Test logic with unit tests and a fake; test an adapter with e2e tests against the real technology.
+- Fix an architecture lint error by moving code to the right file. Never disable the rule, rename a file to dodge it, or widen the allow list without the author's approval.
+
 ## Architecture constraints
 
 - Browser talks to one origin: nginx serves the SPA and proxies `/api/*` to NestJS. In dev, Vite's `server.proxy` does the same. CORS stays off.
 - All API routes start with `/api`. NestJS serves no static files.
 - PostgreSQL stores users only, Redis stores sessions, S3 stores files.
-- Errors use Nest's built-in exceptions and default response shape. Services catch the specific Prisma/S3 errors they expect and throw a Nest exception with their own message; unexpected errors go to the logger and surface as a generic 500. Responses never include library error text or internal storage prefixes.
+- Errors use Nest's built-in exceptions and default response shape. Adapters catch the specific Prisma/S3 errors they expect and throw a Nest exception with their own message; unexpected errors go to the logger and surface as a generic 500. Responses never include library error text or internal storage prefixes.
 - Upload and download stream through the API; memory use stays flat regardless of file size.
