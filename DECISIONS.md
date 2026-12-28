@@ -79,3 +79,9 @@ Key project decisions in the form: decision, alternatives, why.
 - **Decision:** `@testcontainers/postgresql` and `@testcontainers/redis`, started once per run in Vitest's `globalSetup`. Test files run one at a time, and data is cleared before each test.
 - **Alternatives:** the generic `testcontainers` package; separate containers for each test file.
 - **Why:** The packages handle readiness and connection URLs. One set of containers keeps the run shorter. The cost: test files can't run in parallel.
+
+### Repository port for users
+
+- **Decision:** `UsersService` depends on `UserRepository`, an abstract class used as both the type and the injection token. `PrismaUserRepository` holds all Prisma code for users and turns expected Prisma errors into Nest exceptions.
+- **Alternatives:** Prisma calls directly in the service; an interface plus a `Symbol` token with `@Inject()`; own error classes with an exception filter.
+- **Why:** The service holds only the logic and can be tested without a database. An abstract class exists at runtime, so one name is enough and `@Inject()` isn't needed. Nest exceptions in the adapter need no extra classes or filter. The cost: the adapter knows about HTTP errors.
