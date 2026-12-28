@@ -7,6 +7,7 @@ import { AuthModule } from "./auth/auth.module.js";
 import { envSchema } from "./config/env.schema.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { RedisModule } from "./redis/redis.module.js";
+import { S3Module } from "./s3/s3.module.js";
 import { UsersModule } from "./users/users.module.js";
 
 @Module({
@@ -18,6 +19,7 @@ import { UsersModule } from "./users/users.module.js";
     }),
     PrismaModule,
     RedisModule,
+    S3Module,
     AuthModule,
     UsersModule,
   ],

@@ -58,18 +58,18 @@ The bucket is kept with the rest of the data, so create it again only after `doc
 | Apply existing migrations                          | `pnpm --filter @app/api db:migrate:deploy`            |
 | Regenerate the client                              | `pnpm --filter @app/api db:generate`                  |
 
-Never edit a migration that has been applied; create a new one. The API connects to PostgreSQL and Redis on startup, so `pnpm dev` needs both running.
+Never edit a migration that has been applied; create a new one. The API connects to PostgreSQL, Redis and S3 on startup, so `pnpm dev` needs all three running and the `user-files` bucket created.
 
 ### Tests
 
-| Tests                                      | Command         | Needs Docker |
-| ------------------------------------------ | --------------- | ------------ |
-| Unit tests of every package                | `pnpm test`     | no           |
-| API tests with a real PostgreSQL and Redis | `pnpm test:e2e` | yes          |
+| Tests                                        | Command         | Needs Docker |
+| -------------------------------------------- | --------------- | ------------ |
+| Unit tests of every package                  | `pnpm test`     | no           |
+| API tests with real PostgreSQL, Redis and S3 | `pnpm test:e2e` | yes          |
 
 `pnpm test` doesn't run the API tests, so run both commands before merging.
 
-`pnpm test:e2e` needs Docker Desktop running and Node.js 22.22 or newer, but not `docker compose up`. [Testcontainers](https://node.testcontainers.org/) starts temporary PostgreSQL and Redis containers, applies the migrations and removes the containers at the end. The dev database is not touched. The first run is slower if Docker has to download the images.
+`pnpm test:e2e` needs Docker Desktop running and Node.js 22.22 or newer, but not `docker compose up`. [Testcontainers](https://node.testcontainers.org/) starts temporary PostgreSQL, Redis and SeaweedFS containers, applies the migrations, creates the bucket and removes the containers at the end. The dev database and files are not touched. The first run is slower if Docker has to download the images.
 
 The image versions are set in `apps/api/test/support/global-setup.ts`. When you change them in `compose.yaml`, change them there too.
 
