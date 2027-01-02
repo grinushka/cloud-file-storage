@@ -33,4 +33,14 @@ export abstract class FileStorage {
   ): Promise<Resource[]>;
 
   abstract openFile(userId: number, filePath: string): Promise<OpenedFile>;
+
+  abstract createFolder(userId: number, folderPath: string): Promise<void>;
+
+  abstract saveFile(userId: number, filePath: string, content: Readable): Promise<void>;
+
+  abstract copyFile(userId: number, sourcePath: string, targetPath: string): Promise<void>;
+
+  abstract deleteFile(userId: number, filePath: string): Promise<void>;
+
+  abstract deleteFolder(userId: number, folderPath: string): Promise<void>;
 }
