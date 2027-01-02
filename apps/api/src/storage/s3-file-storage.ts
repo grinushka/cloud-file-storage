@@ -14,7 +14,7 @@ import { Upload } from "@aws-sdk/lib-storage";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { S3Service } from "../s3/s3.service.js";
 import { FileStorage, type OpenedFile, type Resource } from "./file-storage.js";
-import { toKey, toPath } from "./s3-keys.js";
+import { toFileKey, toFolderKey, toFolderPrefix, toPath, toResourceKey } from "./s3-keys.js";
 import { toDirectoryResource, toFileResource, toResource } from "./to-resource.js";
 
 const MAX_KEYS_PER_DELETE = 1000;
@@ -26,7 +26,7 @@ export class S3FileStorage implements FileStorage {
   async findResource(userId: number, path: string): Promise<Resource | null> {
     try {
       const { ContentLength = 0 } = await this.s3.client.send(
-        new HeadObjectCommand({ Bucket: this.s3.bucket, Key: toKey(userId, path) }),
+        new HeadObjectCommand({ Bucket: this.s3.bucket, Key: toResourceKey(userId, path) }),
       );
 
       return toResource(path, ContentLength);
@@ -50,7 +50,7 @@ export class S3FileStorage implements FileStorage {
   }
 
   async listResourcesInFolder(userId: number, folderPath: string): Promise<Resource[]> {
-    const folderKey = toKey(userId, folderPath);
+    const folderKey = toFolderPrefix(userId, folderPath);
     const pages = paginateListObjectsV2(
       { client: this.s3.client },
       { Bucket: this.s3.bucket, Prefix: folderKey, Delimiter: "/" },
@@ -75,7 +75,7 @@ export class S3FileStorage implements FileStorage {
 
   // TODO: when adding search, also return folders that have no marker (spec 8.9)
   async listResourcesInFolderRecursively(userId: number, folderPath: string): Promise<Resource[]> {
-    const folderKey = toKey(userId, folderPath);
+    const folderKey = toFolderPrefix(userId, folderPath);
     const pages = paginateListObjectsV2(
       { client: this.s3.client },
       { Bucket: this.s3.bucket, Prefix: folderKey },
@@ -96,7 +96,7 @@ export class S3FileStorage implements FileStorage {
   async openFile(userId: number, filePath: string): Promise<OpenedFile> {
     try {
       const { Body, ContentLength = 0 } = await this.s3.client.send(
-        new GetObjectCommand({ Bucket: this.s3.bucket, Key: toKey(userId, filePath) }),
+        new GetObjectCommand({ Bucket: this.s3.bucket, Key: toFileKey(userId, filePath) }),
       );
 
       return { stream: Body as Readable, size: ContentLength };
@@ -113,7 +113,7 @@ export class S3FileStorage implements FileStorage {
     await this.s3.client.send(
       new PutObjectCommand({
         Bucket: this.s3.bucket,
-        Key: toKey(userId, folderPath),
+        Key: toFolderKey(userId, folderPath),
         ContentLength: 0,
       }),
     );
@@ -122,7 +122,7 @@ export class S3FileStorage implements FileStorage {
   async saveFile(userId: number, filePath: string, content: Readable): Promise<void> {
     const upload = new Upload({
       client: this.s3.client,
-      params: { Bucket: this.s3.bucket, Key: toKey(userId, filePath), Body: content },
+      params: { Bucket: this.s3.bucket, Key: toFileKey(userId, filePath), Body: content },
     });
 
     await upload.done();
@@ -133,8 +133,8 @@ export class S3FileStorage implements FileStorage {
       await this.s3.client.send(
         new CopyObjectCommand({
           Bucket: this.s3.bucket,
-          Key: toKey(userId, targetPath),
-          CopySource: toCopySource(this.s3.bucket, toKey(userId, sourcePath)),
+          Key: toFileKey(userId, targetPath),
+          CopySource: toCopySource(this.s3.bucket, toFileKey(userId, sourcePath)),
         }),
       );
     } catch (error) {
@@ -148,12 +148,12 @@ export class S3FileStorage implements FileStorage {
 
   async deleteFile(userId: number, filePath: string): Promise<void> {
     await this.s3.client.send(
-      new DeleteObjectCommand({ Bucket: this.s3.bucket, Key: toKey(userId, filePath) }),
+      new DeleteObjectCommand({ Bucket: this.s3.bucket, Key: toFileKey(userId, filePath) }),
     );
   }
 
   async deleteFolder(userId: number, folderPath: string): Promise<void> {
-    const keys = await this.listKeysInFolder(toKey(userId, folderPath));
+    const keys = await this.listKeysInFolder(toFolderKey(userId, folderPath));
 
     // SeaweedFS removes only empty folders, so delete the contents first and the folder last
     keys.reverse();

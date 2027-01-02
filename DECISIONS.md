@@ -117,6 +117,6 @@ Key project decisions in the form: decision, alternatives, why.
 
 ### Where paths are checked in the API
 
-- **Decision:** `toKey` validates every path and the 1024-byte key limit, and throws a 400. Endpoints will also validate their input.
-- **Alternatives:** only endpoints validate; a branded type that only the schemas can create; the byte limit in `packages/shared`.
-- **Why:** An S3 key can't be built from a bad path even if an endpoint forgets the check, and only the API knows the user prefix. The cost: paths are checked twice, and the frontend learns about the byte limit only from the response.
+- **Decision:** The S3 adapter builds every key through one of four functions, each with its shared schema: `toFileKey`, `toFolderKey`, `toResourceKey` (file or folder) and `toFolderPrefix`, the only one that accepts the root `""`. Each also checks the 1024-byte key limit and throws a 400. Endpoints will also validate their input.
+- **Alternatives:** one `toKey` that accepts any path including the root; one `toKey` that takes the schema as a parameter; only endpoints validate; a branded type that only the schemas can create; the byte limit in `packages/shared`.
+- **Why:** An S3 key can't be built from a bad path even if an endpoint forgets the check. That includes the wrong shape: `deleteFolder` can't get the root and wipe the user's files, and the folder `docs` can't match `docs-old/` as a prefix. Only the API knows the user prefix. The cost: four functions instead of one, paths are checked twice, and the frontend learns about the byte limit only from the response.

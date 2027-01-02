@@ -1,36 +1,49 @@
-import { resourcePathSchema } from "@app/shared";
+import {
+  filePathSchema,
+  folderPathOrRootSchema,
+  folderPathSchema,
+  resourcePathSchema,
+} from "@app/shared";
 import { BadRequestException } from "@nestjs/common";
+import type { ZodType } from "zod";
 
 const MAX_KEY_BYTES = 1024;
 
-export function toKey(userId: number, path: string): string {
-  const key = `${getUserPrefix(userId)}${validatePath(path)}`;
+export function toResourceKey(userId: number, path: string): string {
+  return toKey(userId, path, resourcePathSchema);
+}
 
-  if (Buffer.byteLength(key) > MAX_KEY_BYTES) {
-    throw new BadRequestException("Path is too long");
-  }
+export function toFileKey(userId: number, filePath: string): string {
+  return toKey(userId, filePath, filePathSchema);
+}
 
-  return key;
+export function toFolderKey(userId: number, folderPath: string): string {
+  return toKey(userId, folderPath, folderPathSchema);
+}
+
+export function toFolderPrefix(userId: number, folderPath: string): string {
+  return toKey(userId, folderPath, folderPathOrRootSchema);
 }
 
 export function toPath(userId: number, key: string): string {
   return key.slice(getUserPrefix(userId).length);
 }
 
-function validatePath(path: string): string {
-  const isRoot = path === "";
-
-  if (isRoot) {
-    return path;
-  }
-
-  const result = resourcePathSchema.safeParse(path);
+function toKey(userId: number, path: string, pathSchema: ZodType<string>): string {
+  const result = pathSchema.safeParse(path);
 
   if (!result.success) {
     throw new BadRequestException(result.error.issues.map((issue) => issue.message));
   }
 
-  return result.data;
+  const key = `${getUserPrefix(userId)}${result.data}`;
+  const isTooLong = Buffer.byteLength(key) > MAX_KEY_BYTES;
+
+  if (isTooLong) {
+    throw new BadRequestException("Path is too long");
+  }
+
+  return key;
 }
 
 function getUserPrefix(userId: number): string {
