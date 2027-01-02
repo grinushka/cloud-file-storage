@@ -18,9 +18,9 @@ describe("PasswordService", () => {
     expect(await passwords.verify(passwordHash, "passwore")).toBe(false);
   });
 
-  it("checks every character of a 64-character Cyrillic password", async () => {
-    const passwordHash = await passwords.hash("я".repeat(64));
+  it("checks every character of a 64-character non-ASCII password", async () => {
+    const passwordHash = await passwords.hash("é".repeat(64));
 
-    expect(await passwords.verify(passwordHash, "я".repeat(63) + "ю")).toBe(false);
+    expect(await passwords.verify(passwordHash, "é".repeat(63) + "ü")).toBe(false);
   });
 });
