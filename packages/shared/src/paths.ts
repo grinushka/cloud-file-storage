@@ -10,6 +10,7 @@ export const resourcePathSchema = z
   .refine((path) => !path.includes("//"), "Must not contain //")
   .refine((path) => !path.includes("\\"), "Must not contain \\")
   .refine((path) => !hasControlCharacter(path), "Must not contain control characters")
+  .refine((path) => !hasLoneSurrogate(path), "Must be valid Unicode")
   .refine((path) => !getSegments(path).some(isDotSegment), "Names . and .. are not allowed")
   .refine(
     (path) => !getSegments(path).some(hasSpaceAtEdge),
@@ -43,6 +44,10 @@ function getSegments(path: string): string[] {
 
 function hasControlCharacter(path: string): boolean {
   return [...path].some((character) => character <= "\u001F" || character === "\u007F");
+}
+
+function hasLoneSurrogate(path: string): boolean {
+  return /\p{Surrogate}/u.test(path);
 }
 
 function isDotSegment(segment: string): boolean {

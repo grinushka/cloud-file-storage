@@ -40,6 +40,8 @@ describe("resourcePathSchema", () => {
     ["the first control character", "a\u0000b", "Must not contain control characters"],
     ["the last control character before space", "a\u001Fb", "Must not contain control characters"],
     ["the Delete character", "a\u007Fb", "Must not contain control characters"],
+    ["a lone high surrogate", "\uD800.txt", "Must be valid Unicode"],
+    ["a lone low surrogate", "a\uDC00", "Must be valid Unicode"],
     ["a . segment", "docs/./a.txt", "Names . and .. are not allowed"],
     ["a .. segment", "a/../b", "Names . and .. are not allowed"],
     ["only ..", "..", "Names . and .. are not allowed"],
