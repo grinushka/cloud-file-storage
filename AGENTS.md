@@ -40,6 +40,7 @@ Learning project: a multi-user file storage service, pnpm monorepo with `apps/ap
 - Tests: Vitest in every package (Supertest, Testcontainers, MSW, Playwright where relevant).
 - Linting: oxlint with the single root config; per-package rules go in overrides there. `pnpm lint` must pass with zero warnings.
 - Readability: separate logical steps inside a function with blank lines (after a query, around an early-return `if`, before `try`). Put the result of an awaited check in a named variable instead of writing it inside the `if`.
+- Language: write code, comments, test names, test data and commit messages in English. Russian is allowed only in documents that are already in Russian.
 - Exports: use named re-exports (`export { a, type B } from "./file.js"`), not `export *`, and export only what is used outside the file.
 
 ## Local data
