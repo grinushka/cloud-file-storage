@@ -108,3 +108,15 @@ Key project decisions in the form: decision, alternatives, why.
 - **Decision:** The S3 adapter is tested against a real SeaweedFS in Testcontainers (`GenericContainer`). `vi.spyOn` is used only for errors that are hard to cause for real.
 - **Alternatives:** only a mock of the AWS SDK client (`aws-sdk-client-mock`); only SeaweedFS.
 - **Why:** SeaweedFS differs from Amazon S3 in ways a mock wouldn't show. The cost: the tests need Docker and run longer.
+
+### Path validation
+
+- **Decision:** Zod schemas in `packages/shared` validate paths and convert them to one Unicode form (NFC). They don't fix anything else, and there is no separate normalize function.
+- **Alternatives:** validate only and keep the input unchanged; also export `normalizePath()`.
+- **Why:** The same-looking name can't become two different S3 keys, and nobody can normalize a path but forget to validate it. The cost: a returned name can differ from the sent one in bytes, and search must normalize its query too.
+
+### Where paths are checked in the API
+
+- **Decision:** `toKey` validates every path and the 1024-byte key limit, and throws a 400. Endpoints will also validate their input.
+- **Alternatives:** only endpoints validate; a branded type that only the schemas can create; the byte limit in `packages/shared`.
+- **Why:** An S3 key can't be built from a bad path even if an endpoint forgets the check, and only the API knows the user prefix. The cost: paths are checked twice, and the frontend learns about the byte limit only from the response.
