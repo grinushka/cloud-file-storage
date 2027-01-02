@@ -1,4 +1,8 @@
-import type { DirectoryResource, FileResource } from "./file-storage.js";
+import type { DirectoryResource, FileResource, Resource } from "./file-storage.js";
+
+export function toResource(path: string, size: number): Resource {
+  return path.endsWith("/") ? toDirectoryResource(path) : toFileResource(path, size);
+}
 
 export function toFileResource(filePath: string, size: number): FileResource {
   return { type: "FILE", ...splitPath(filePath), size };

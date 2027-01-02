@@ -1,11 +1,21 @@
-import { toDirectoryResource, toFileResource } from "./to-resource.js";
+import { toDirectoryResource, toFileResource, toResource } from "./to-resource.js";
+
+describe("toResource", () => {
+  it("returns a folder for a path with a trailing slash", () => {
+    expect(toResource("docs/a/", 0)).toEqual({ type: "DIRECTORY", path: "docs/", name: "a" });
+  });
+
+  it("returns a file for a path without a trailing slash", () => {
+    expect(toResource("docs/a", 5)).toEqual({ type: "FILE", path: "docs/", name: "a", size: 5 });
+  });
+});
 
 describe("toFileResource", () => {
   it("splits the path into the parent folder and the name", () => {
-    expect(toFileResource("Папка/docs/Отчёт 2026.txt", 5)).toEqual({
+    expect(toFileResource("My folder/docs/Report 2026.txt", 5)).toEqual({
       type: "FILE",
-      path: "Папка/docs/",
-      name: "Отчёт 2026.txt",
+      path: "My folder/docs/",
+      name: "Report 2026.txt",
       size: 5,
     });
   });

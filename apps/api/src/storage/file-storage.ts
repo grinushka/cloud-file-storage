@@ -1,3 +1,5 @@
+import type { Readable } from "node:stream";
+
 export type FileResource = {
   type: "FILE";
   path: string;
@@ -12,3 +14,23 @@ export type DirectoryResource = {
 };
 
 export type Resource = FileResource | DirectoryResource;
+
+export type OpenedFile = {
+  stream: Readable;
+  size: number;
+};
+
+export abstract class FileStorage {
+  abstract findResource(userId: number, path: string): Promise<Resource | null>;
+
+  abstract folderExists(userId: number, folderPath: string): Promise<boolean>;
+
+  abstract listResourcesInFolder(userId: number, folderPath: string): Promise<Resource[]>;
+
+  abstract listResourcesInFolderRecursively(
+    userId: number,
+    folderPath: string,
+  ): Promise<Resource[]>;
+
+  abstract openFile(userId: number, filePath: string): Promise<OpenedFile>;
+}
