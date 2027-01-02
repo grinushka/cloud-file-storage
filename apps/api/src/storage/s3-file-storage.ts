@@ -74,6 +74,7 @@ export class S3FileStorage implements FileStorage {
   }
 
   // TODO: when adding search, also return folders that have no marker (spec 8.9)
+  // TODO: when adding search, normalize the query to NFC, because stored paths are in NFC
   async listResourcesInFolderRecursively(userId: number, folderPath: string): Promise<Resource[]> {
     const folderKey = toFolderPrefix(userId, folderPath);
     const pages = paginateListObjectsV2(
