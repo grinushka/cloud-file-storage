@@ -1,11 +1,11 @@
 import { toDirectoryResource, toFileResource, toResource } from "./to-resource.js";
 
 describe("toResource", () => {
-  it("returns a folder for a path with a trailing slash", () => {
+  it("returns a folder when the path ends with a slash", () => {
     expect(toResource("docs/a/", 0)).toEqual({ type: "DIRECTORY", path: "docs/", name: "a" });
   });
 
-  it("returns a file for a path without a trailing slash", () => {
+  it("returns a file when the path does not end with a slash", () => {
     expect(toResource("docs/a", 5)).toEqual({ type: "FILE", path: "docs/", name: "a", size: 5 });
   });
 });

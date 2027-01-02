@@ -1,15 +1,15 @@
 import { toKey, toPath } from "./s3-keys.js";
 
 describe("toKey", () => {
-  it("puts the path under the user's prefix", () => {
+  it("adds the user's prefix to the path", () => {
     expect(toKey(1, "My folder/Report 2026.txt")).toBe("user-1-files/My folder/Report 2026.txt");
   });
 
-  it("returns the user's prefix for the root folder", () => {
+  it("returns only the user's prefix when the path is the root folder", () => {
     expect(toKey(1, "")).toBe("user-1-files/");
   });
 
-  it("keeps users with similar ids apart", () => {
+  it("does not mix up users 1 and 11", () => {
     expect(toKey(11, "a.txt").startsWith(toKey(1, ""))).toBe(false);
   });
 });
